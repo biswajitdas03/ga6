@@ -1,0 +1,28 @@
+Reproducible AI Agent Instructions: Daily Revenue Extraction
+
+Objective:
+Extract the Assignment ID and all 12 daily revenue integer values (D01–D12) from the interactive "Daily revenue" chart page and output a valid JSON file named `report.json`.
+
+Agent Steps:
+1. Open the target chart URL in a headless or interactive browser session (without logging or saving any authentication query parameters, tokens, or emails).
+2. Extract the Assignment ID string displayed in the header line matching `Assignment ID: <id>` (e.g., `54f15fd9c3ecba3caf79fa7f`).
+3. Locate the 12 date selector buttons below the chart labeled `D01` through `D12`.
+4. Iterate sequentially through each button from `D01` to `D12`:
+   a. Click the button `DXX` (or click the corresponding data point on the chart) to update the active selection.
+   b. Wait for the `DXX · USD` display panel below the buttons to update to the selected date code.
+   c. Read the exact whole-dollar integer rendered inside the pixelated white value box next to `DXX · USD` using visual inspection / screenshot OCR (or by decoding the rendered canvas/DOM pixels if text selection is disabled).
+   d. Parse the extracted digits strictly as a base-10 integer (strip any whitespace, commas, or currency symbols).
+5. Validate the extracted dataset before writing:
+   - Confirm all 12 keys (`D01` through `D12`) are present with no missing or duplicate keys.
+   - Confirm every value is a positive whole-dollar integer (not a rounded axis estimate like `75k`).
+   - Verify the values follow the visual trend of the plotted line chart (e.g., peaks at D01, D06–D07, and D11; troughs at D02, D05, and D10).
+6. Write the final payload to `report.json` in the exact schema:
+   {
+     "assignment": "<EXTRACTED_ASSIGNMENT_ID>",
+     "values": {
+       "D01": <int>,
+       ...
+       "D12": <int>
+     }
+   }
+7. Sanitize all files (`report.json`, `README.md`, `extract.txt`) to ensure no sign-in links, session tokens, or student emails are included before committing to a public GitHub repository.
